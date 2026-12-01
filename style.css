@@ -5,50 +5,101 @@ body,
     margin: 0;
 }
 
+/* ---------- Dialog ---------- */
+#shop-dialog {
+    padding: 16px;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.4;
+    border: none;
+    border-radius: 8px;
+    background-color: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(5px);
+}
+
+/* Only use flex while the dialog is open */
+#shop-dialog[open] {
+    display: flex;
+    flex-direction: column;
+}
+
+#shop-dialog h2 {
+    margin: 0 0 12px;
+}
+
 dialog label {
     display: block;
     margin-bottom: 12px;
 }
-dialog input,
+
+dialog input:not([type="radio"]):not([type="checkbox"]),
 dialog select,
 dialog textarea {
     display: block;
     width: 100%;
     box-sizing: border-box;
-    border-radius: 6px;
-    border: 1px solid #ccc;
 }
 
-#shop-dialog {
-    display: flex;
-    flex-direction: column;
-    font-family: Arial, sans-serif;
-    font-size: 14px;
-    line-height: 1.4;
-    border-radius: 8px;
-    background-color: rgba(255, 255, 255, 0.3);
-    backdrop-filter: blur(5px);
+dialog fieldset {
+    border: none;
+    padding: 0;
+    margin: 0 0 12px;
 }
 
-#shop-form {
+dialog fieldset legend {
+    padding: 0;
+    margin-bottom: 6px;
+}
+
+/* ---------- Opening hours (From / To side by side) ---------- */
+.hours-row {
     display: flex;
-    flex-direction: column;
-    font-family: Arial, sans-serif;
-    font-size: 14px;
-    line-height: 1.4;
+    gap: 12px;
+}
+
+.hours-row label {
+    flex: 1;
+    margin-bottom: 0;
+}
+
+/* ---------- Consent radios (Yes / No side by side) ---------- */
+.consent-options {
+    display: flex;
+    gap: 16px;
+}
+
+.consent-options label {
+    display: inline-flex;
     align-items: center;
+    gap: 6px;
+    margin-bottom: 0;
 }
 
+/* ---------- Form buttons ---------- */
+.form-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.form-actions button {
+    flex: 1;
+    margin: 0;
+}
+
+/* ---------- Map popup ---------- */
 .shop-popup {
     display: flex;
     flex-direction: column;
+    align-items: center;
     font-family: Arial, sans-serif;
     font-size: 14px;
     line-height: 1.4;
-    align-items: center;
 }
-.shop-title {
+
+.shop-title,
+.shop-popup h3 {
     font-size: 1.2em;
-    margin-bottom: 8px;
+    margin: 0 0 8px;
     align-self: center;
 }

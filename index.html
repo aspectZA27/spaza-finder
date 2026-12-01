@@ -9,32 +9,51 @@
     </head>
     <body>
         <div id="map"></div>
-        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
         <dialog id="shop-dialog">
-            <form id="shop-form" class="shop-form">
+            <form id="shop-form">
                 <h2>Add a shop</h2>
 
-                <label
-                    >Name
+                <label>
+                    Name
                     <input type="text" id="shop-name" required />
                 </label>
 
-                <label
-                    >Opening hours
-                    <label>From: <input type="time" id="shop-hours-from" /></label>
-                    <label>To: <input type="time" id="shop-hours-to" /></label>
-                </label>
+                <fieldset>
+                    <legend>Opening hours</legend>
+                    <div class="hours-row">
+                        <label>
+                            From
+                            <input type="time" id="shop-hours-from" required />
+                        </label>
+                        <label>
+                            To
+                            <input type="time" id="shop-hours-to" required />
+                        </label>
+                    </div>
+                </fieldset>
 
-                <label
-                    >What do they sell?
+                <label>
+                    What do they sell?
                     <textarea id="shop-description"></textarea>
                 </label>
 
-                <button type="submit">Save</button>
-                <button type="button" id="cancel-btn">Cancel</button>
+                <fieldset>
+                    <legend>Consent to publish address?</legend>
+                    <div class="consent-options">
+                        <label><input type="radio" name="consent" value="yes" required /> Yes</label>
+                        <label><input type="radio" name="consent" value="no" /> No</label>
+                    </div>
+                </fieldset>
+
+                <div class="form-actions">
+                    <button type="button" id="cancel-btn">Cancel</button>
+                    <button type="submit" id="submit-btn">Save</button>
+                </div>
             </form>
         </dialog>
+
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+        <script src="app.js"></script>
     </body>
-    <script src="app.js"></script>
 </html>
