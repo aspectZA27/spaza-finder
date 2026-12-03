@@ -1,3 +1,8 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+const supabase = createClient(
+    "https://xcwqbaxwehnhwgmwpfcy.supabase.co",
+    "sb_publishable_8pVwUccK0b60Dyuu0W0rXQ_NlyMauVG",
+);
 const dialog = document.getElementById("shop-dialog");
 const form = document.getElementById("shop-form");
 const cancelBtn = document.getElementById("cancel-btn");
@@ -50,20 +55,19 @@ function addShopToMap(shop) {
     L.marker([shop.lat, shop.lng]).addTo(map).bindPopup(buildPopupHtml(shop));
 }
 
-// Hard-coded test data (same fields as the form produces)
-const shops = [
-    {
-        name: "Test Spaza",
-        description: "Airtime, bread, snacks",
-        hours_from: "07:00",
-        hours_to: "20:00",
-        lat: -26.2041,
-        lng: 28.0473,
-    },
-    { name: "Test Tuck Shop", lat: -25.7479, lng: 28.2293 },
-];
+// Load all saved shops from the database and show them on the map
+async function loadShops() {
+    const { data, error } = await supabase.from("shops").select("*");
 
-shops.forEach(addShopToMap);
+    if (error) {
+        console.error("Could not load shops:", error);
+        return;
+    }
+
+    data.forEach(addShopToMap);
+}
+
+loadShops();
 
 let clickedLocation = null;
 
@@ -73,8 +77,8 @@ map.on("click", function (e) {
     dialog.showModal();
 });
 
-// 2. Submit the form: read the values and add the marker
-form.addEventListener("submit", function (event) {
+// 2. Submit the form: save to the database, then add the marker
+form.addEventListener("submit", async function (event) {
     event.preventDefault(); // stop the page from reloading
 
     const shop = {
@@ -84,9 +88,16 @@ form.addEventListener("submit", function (event) {
         description: document.getElementById("shop-description").value,
         lat: clickedLocation.lat,
         lng: clickedLocation.lng,
+        address_consent: form.elements["consent"].value === "yes",
     };
 
-    console.log(shop); // check the data looks right
+    const { error } = await supabase.from("shops").insert(shop);
+
+    if (error) {
+        console.error("Could not save shop:", error);
+        alert("Sorry, the shop could not be saved. Please try again.");
+        return;
+    }
 
     addShopToMap(shop);
 
