@@ -8,6 +8,29 @@
         <link rel="stylesheet" href="style.css" />
     </head>
     <body>
+        <header id="app-header">
+            <h1 id="appTitle">Spaza Finder</h1>
+            <div id="auth-bar">
+                <span id="auth-status"></span>
+                <button type="button" id="auth-btn">Sign in</button>
+            </div>
+            <dialog id="login-dialog">
+                <form id="login-form">
+                    <h2>Sign in</h2>
+                    <label>
+                        Email
+                        <input type="email" id="login-email" required />
+                    </label>
+                    <p id="login-message"></p>
+                    <div class="form-actions">
+                        <button type="button" id="login-cancel">Cancel</button>
+                        <button type="submit">Send link</button>
+                        <button type="button" id="google-btn">Continue with Google</button>
+                        <p>or use your email:</p>
+                    </div>
+                </form>
+            </dialog>
+        </header>
         <div id="map"></div>
 
         <dialog id="shop-dialog">

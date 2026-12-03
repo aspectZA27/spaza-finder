@@ -3,10 +3,22 @@ const supabase = createClient(
     "https://xcwqbaxwehnhwgmwpfcy.supabase.co",
     "sb_publishable_8pVwUccK0b60Dyuu0W0rXQ_NlyMauVG",
 );
+
+// ---------- Page elements ----------
 const dialog = document.getElementById("shop-dialog");
 const form = document.getElementById("shop-form");
 const cancelBtn = document.getElementById("cancel-btn");
 
+const authBtn = document.getElementById("auth-btn");
+const authStatus = document.getElementById("auth-status");
+const loginDialog = document.getElementById("login-dialog");
+const loginForm = document.getElementById("login-form");
+const loginEmail = document.getElementById("login-email");
+const loginMessage = document.getElementById("login-message");
+const loginCancel = document.getElementById("login-cancel");
+const googleBtn = document.getElementById("google-btn");
+
+// ---------- Map ----------
 // Initialize the map (Center of South Africa)
 const map = L.map("map").setView([-28.5, 24.7], 5);
 
@@ -15,6 +27,67 @@ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     attribution: "&copy; OpenStreetMap contributors",
 }).addTo(map);
 
+// All shop markers live in one layer so we can clear and redraw them
+const markersLayer = L.layerGroup().addTo(map);
+
+// ---------- Who is logged in ----------
+let currentUser = null;
+
+function updateAuthUI() {
+    if (currentUser) {
+        authStatus.textContent = currentUser.email;
+        authBtn.textContent = "Sign out";
+    } else {
+        authStatus.textContent = "";
+        authBtn.textContent = "Sign in";
+    }
+}
+
+// Runs on page load and whenever someone signs in or out
+supabase.auth.onAuthStateChange(function (event, session) {
+    currentUser = session ? session.user : null;
+    updateAuthUI();
+
+    if (["INITIAL_SESSION", "SIGNED_IN", "SIGNED_OUT"].includes(event)) {
+        // setTimeout avoids calling Supabase from inside its own callback
+        setTimeout(loadShops, 0);
+    }
+});
+
+authBtn.addEventListener("click", async function () {
+    if (currentUser) {
+        await supabase.auth.signOut();
+    } else {
+        loginMessage.textContent = "";
+        loginDialog.showModal();
+    }
+});
+
+loginForm.addEventListener("submit", async function (event) {
+    event.preventDefault();
+    loginMessage.textContent = "Sending...";
+
+    const { error } = await supabase.auth.signInWithOtp({
+        email: loginEmail.value,
+        options: {
+            emailRedirectTo: window.location.origin + window.location.pathname,
+        },
+    });
+
+    if (error) {
+        loginMessage.textContent = "Could not send the link: " + error.message;
+        return;
+    }
+
+    loginMessage.textContent = "Check your email for a sign-in link, then come back here.";
+});
+
+loginCancel.addEventListener("click", function () {
+    loginForm.reset();
+    loginDialog.close();
+});
+
+// ---------- Helpers ----------
 // Small safety helper: stops typed text from being treated as HTML
 function escapeHtml(text) {
     const div = document.createElement("div");
@@ -47,40 +120,81 @@ function buildPopupHtml(shop) {
         html += '<p class="shop-description"><strong>Sells:</strong> ' + escapeHtml(shop.description) + "</p>";
     }
 
+    // Only the person who added the shop sees the remove button
+    if (currentUser && shop.added_by === currentUser.id) {
+        html +=
+            '<button type="button" class="remove-btn" data-id="' + escapeHtml(shop.id) + '">Remove this shop</button>';
+    }
+
     html += "</div>";
     return html;
 }
 
 function addShopToMap(shop) {
-    L.marker([shop.lat, shop.lng]).addTo(map).bindPopup(buildPopupHtml(shop));
+    L.marker([shop.lat, shop.lng]).addTo(markersLayer).bindPopup(buildPopupHtml(shop));
 }
 
-// Load all saved shops from the database and show them on the map
+// ---------- Load shops ----------
+// Clears the map and redraws every shop that has not been removed
 async function loadShops() {
-    const { data, error } = await supabase.from("shops").select("*");
+    const { data, error } = await supabase.from("shops").select("*").is("deleted_at", null);
 
     if (error) {
         console.error("Could not load shops:", error);
         return;
     }
 
+    markersLayer.clearLayers();
     data.forEach(addShopToMap);
 }
 
-loadShops();
+// ---------- Remove a shop (soft delete) ----------
+// Popups are created fresh each time, so we attach the click handler when one opens
+map.on("popupopen", function (e) {
+    const btn = e.popup.getElement().querySelector(".remove-btn");
+    if (!btn) return;
 
+    btn.addEventListener("click", async function () {
+        if (!confirm("Remove this shop from the map?")) return;
+
+        const { data, error } = await supabase
+            .from("shops")
+            .update({ deleted_at: new Date().toISOString() })
+            .eq("id", btn.dataset.id)
+            .select();
+
+        // If the rules blocked it, there is no error but no rows come back
+        if (error || !data || data.length === 0) {
+            console.error("Could not remove shop:", error);
+            alert("Sorry, that shop could not be removed.");
+            return;
+        }
+
+        map.closePopup();
+        loadShops();
+    });
+});
+
+// ---------- Add a shop ----------
 let clickedLocation = null;
 
-// 1. Click on the map: remember where, then open the form
+// 1. Click on the map: only logged-in users can add a shop
 map.on("click", function (e) {
+    if (!currentUser) {
+        loginMessage.textContent = "Sign in to add a shop.";
+        loginDialog.showModal();
+        return;
+    }
+
     clickedLocation = e.latlng;
     dialog.showModal();
 });
 
-// 2. Submit the form: save to the database, then add the marker
+// 2. Submit the form: save to the database, then redraw the map
 form.addEventListener("submit", async function (event) {
     event.preventDefault(); // stop the page from reloading
 
+    // added_by is filled in by the database from the logged-in user
     const shop = {
         name: document.getElementById("shop-name").value,
         hours_from: document.getElementById("shop-hours-from").value,
@@ -99,14 +213,26 @@ form.addEventListener("submit", async function (event) {
         return;
     }
 
-    addShopToMap(shop);
-
     form.reset();
     dialog.close();
+    loadShops();
 });
 
 // 3. Cancel button
 cancelBtn.addEventListener("click", function () {
     form.reset();
     dialog.close();
+});
+
+googleBtn.addEventListener("click", async function () {
+    const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+            redirectTo: window.location.origin + window.location.pathname,
+        },
+    });
+
+    if (error) {
+        loginMessage.textContent = "Could not start Google sign-in: " + error.message;
+    }
 });

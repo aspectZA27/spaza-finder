@@ -5,6 +5,36 @@ body,
     margin: 0;
 }
 
+/* ---------- Header ---------- */
+#app-header {
+    display: flex;
+    position: absolute;
+    z-index: 1000;
+    flex-direction: row;
+    margin: 10px;
+    left: 50px;
+    width: 95%;
+    height: 45px;
+    align-items: center;
+    padding: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.306);
+    backdrop-filter: blur(10px);
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    border-radius: 80px;
+}
+
+#appTitle {
+    font-weight: bold;
+    width: 185px;
+    height: 40px;
+    color: rgb(0, 0, 0);
+    border-radius: 25px;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
 /* ---------- Dialog ---------- */
 #shop-dialog {
     padding: 16px;
@@ -102,4 +132,91 @@ dialog fieldset legend {
     font-size: 1.2em;
     margin: 0 0 8px;
     align-self: center;
+}
+
+#auth-bar {
+    position: absolute;
+    top: 11px;
+    right: 10px;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 1px 10px;
+    border-radius: 8px;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+}
+
+#auth-btn {
+    width: 80px;
+    height: 40px;
+    padding: 0px;
+    border: none;
+    border-radius: 25px;
+    background-color: #007bff;
+    color: white;
+    cursor: pointer;
+}
+
+#login-dialog {
+    padding: 16px;
+    border: none;
+    border-radius: 8px;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+}
+
+#login-message {
+    min-height: 1.4em;
+    margin: 0 0 8px;
+}
+
+.remove-btn {
+    margin-top: 8px;
+}
+
+@media (max-width: 600px) {
+    #app-header {
+        flex-direction: row;
+        align-items: center;
+        height: 40px;
+        width: 80%;
+        padding: 10px;
+    }
+
+    #appTitle {
+        height: auto;
+        font-size: 18px;
+        left: -7%;
+        position: absolute;
+        margin: 12px;
+    }
+
+    #auth-bar {
+        position: absolute;
+        top: 11px;
+        right: 10px;
+        margin-top: 10px;
+    }
+
+    #auth-btn {
+        width: 70px;
+        height: 35px;
+        font-size: 12px;
+        position: fixed;
+        left: 80%;
+        top: 20%;
+    }
+
+    #auth-status {
+        font-size: 12px;
+        width: 130px;
+        position: fixed;
+        top: 105%;
+        left: 70%;
+        background-color: #007bff;
+        color: white;
+        border-radius: 25px;
+    }
 }
