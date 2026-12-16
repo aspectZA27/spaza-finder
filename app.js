@@ -18,6 +18,7 @@ const loginCancel = document.getElementById("login-cancel");
 const googleBtn = document.getElementById("google-btn");
 const navTrigger = document.getElementById("navTrigger");
 const appHeader = document.getElementById("app-header");
+const locateBtn = document.getElementById("locate-btn");
 
 // ---------- Map ----------
 // Initialize the map (Center of South Africa)
@@ -27,12 +28,6 @@ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
     attribution: "&copy; OpenStreetMap contributors",
 }).addTo(map);
-
-map.locate({
-    setView: true,
-    maxZoom: 16,
-    enableHighAccuracy: true,
-});
 
 // All shop markers live in one layer so we can clear and redraw them
 const markersLayer = L.layerGroup().addTo(map);
@@ -247,3 +242,72 @@ googleBtn.addEventListener("click", async function () {
 navTrigger.addEventListener("click", function () {
     appHeader.classList.toggle("app-header");
 });
+
+// ---------- Find my location ----------
+// The "if (locateBtn)" check means a missing button can never stop the rest of the script
+let locationDot = null;
+let accuracyCircle = null;
+
+function locateUser() {
+    if (locateBtn) locateBtn.disabled = true; // stop double taps while we wait
+
+    // Asks the browser for permission, then zooms to the user's position
+    map.locate({
+        setView: true,
+        maxZoom: 16,
+        enableHighAccuracy: true,
+        timeout: 10000,
+    });
+}
+
+map.on("locationfound", function (e) {
+    if (locateBtn) locateBtn.disabled = false;
+
+    // Remove the previous dot so repeated taps don't stack markers
+    if (locationDot) locationDot.remove();
+    if (accuracyCircle) accuracyCircle.remove();
+
+    // e.accuracy is in metres: the real position is somewhere inside this circle
+    accuracyCircle = L.circle(e.latlng, {
+        radius: e.accuracy,
+        color: "#1a73e8",
+        weight: 1,
+        fillOpacity: 0.1,
+        interactive: false, // clicks pass through, so you can still add a shop here
+    }).addTo(map);
+
+    locationDot = L.circleMarker(e.latlng, {
+        radius: 8,
+        color: "#fff",
+        weight: 2,
+        fillColor: "#1a73e8",
+        fillOpacity: 1,
+        interactive: false,
+    }).addTo(map);
+});
+
+map.on("locationerror", function (e) {
+    if (locateBtn) locateBtn.disabled = false;
+
+    if (e.code === 1) {
+        alert("Location access was blocked. To use this, allow location for this site in your browser settings.");
+    } else if (e.code === 3) {
+        alert("Finding your location took too long. Please try again.");
+    } else {
+        alert("Sorry, your location could not be found.");
+    }
+});
+
+if (locateBtn) {
+    locateBtn.addEventListener("click", locateUser);
+}
+
+// Returning visitors who already allowed location get zoomed in automatically, with no prompt
+if (navigator.permissions) {
+    navigator.permissions
+        .query({ name: "geolocation" })
+        .then(function (result) {
+            if (result.state === "granted") locateUser();
+        })
+        .catch(function () {});
+}

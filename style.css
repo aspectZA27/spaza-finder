@@ -59,6 +59,31 @@ body,
     font-size: 14px;
 }
 
+/* ---------- Find my location button ---------- */
+#locate-btn {
+    position: fixed;
+    bottom: 20px;
+    right: 10px;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: #fff;
+    color: #1a73e8;
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.4);
+    cursor: pointer;
+}
+
+#locate-btn:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
 /* Your JS toggles the "app-header" class to show the header.
    Same id + a class is more specific than the id alone,
    so this wins without needing !important. */
@@ -261,6 +286,10 @@ dialog fieldset legend {
     /* The header is always visible at the top, so the menu button is not needed */
     #navTrigger {
         display: none;
+    }
+
+    #locate-btn {
+        bottom: 30px;
     }
 
     #app-header {
