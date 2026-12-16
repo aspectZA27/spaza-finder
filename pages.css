@@ -1,0 +1,77 @@
+/* Shared styles for the About and Terms pages */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f5f6f8;
+    color: #222;
+    font-family: Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.page-header {
+    padding: 14px 16px;
+    border-bottom: 1px solid #ddd;
+    background: #fff;
+}
+
+.page-header a,
+.page-footer a {
+    color: #007bff;
+    text-decoration: none;
+}
+
+.page-header a:hover,
+.page-footer a:hover {
+    text-decoration: underline;
+}
+
+main {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 24px 16px 40px;
+}
+
+h1 {
+    margin: 0 0 8px;
+    font-size: 1.7rem;
+}
+
+h2 {
+    margin: 28px 0 8px;
+    font-size: 1.15rem;
+}
+
+p,
+ul,
+ol {
+    margin: 0 0 12px;
+}
+
+li {
+    margin-bottom: 6px;
+}
+
+.updated {
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.page-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 16px 40px;
+}
+
+@media (min-width: 800px) {
+    h1 {
+        font-size: 2rem;
+    }
+}

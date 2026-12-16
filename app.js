@@ -8,7 +8,6 @@ const supabase = createClient(
 const dialog = document.getElementById("shop-dialog");
 const form = document.getElementById("shop-form");
 const cancelBtn = document.getElementById("cancel-btn");
-
 const authBtn = document.getElementById("auth-btn");
 const authStatus = document.getElementById("auth-status");
 const loginDialog = document.getElementById("login-dialog");
@@ -17,6 +16,8 @@ const loginEmail = document.getElementById("login-email");
 const loginMessage = document.getElementById("login-message");
 const loginCancel = document.getElementById("login-cancel");
 const googleBtn = document.getElementById("google-btn");
+const navTrigger = document.getElementById("navTrigger");
+const appHeader = document.getElementById("app-header");
 
 // ---------- Map ----------
 // Initialize the map (Center of South Africa)
@@ -26,6 +27,12 @@ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
     attribution: "&copy; OpenStreetMap contributors",
 }).addTo(map);
+
+map.locate({
+    setView: true,
+    maxZoom: 16,
+    enableHighAccuracy: true,
+});
 
 // All shop markers live in one layer so we can clear and redraw them
 const markersLayer = L.layerGroup().addTo(map);
@@ -235,4 +242,8 @@ googleBtn.addEventListener("click", async function () {
     if (error) {
         loginMessage.textContent = "Could not start Google sign-in: " + error.message;
     }
+});
+
+navTrigger.addEventListener("click", function () {
+    appHeader.classList.toggle("app-header");
 });
