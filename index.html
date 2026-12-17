@@ -8,6 +8,38 @@
         <link rel="stylesheet" href="style.css" />
     </head>
     <body>
+        <dialog id="report-dialog">
+            <form id="report-form">
+                <h2>Report a shop</h2>
+                <p id="report-shop-name"></p>
+
+                <label>
+                    What is wrong?
+                    <select id="report-reason" required>
+                        <option value="" disabled selected>Choose a reason</option>
+                        <option value="closed">The shop has closed</option>
+                        <option value="wrong_location">Wrong location</option>
+                        <option value="duplicate">Duplicate of another pin</option>
+                        <option value="false_info">False or misleading information</option>
+                        <option value="owner_request">The owner asked for this to be removed</option>
+                        <option value="other">Something else</option>
+                    </select>
+                </label>
+
+                <label>
+                    More details (optional)
+                    <textarea id="report-details" maxlength="500"></textarea>
+                </label>
+
+                <p id="report-message"></p>
+
+                <div class="form-actions">
+                    <button type="button" id="report-cancel">Cancel</button>
+                    <button type="submit">Send report</button>
+                </div>
+            </form>
+        </dialog>
+
         <button type="button" id="locate-btn" aria-label="Find my location">
             <svg
                 width="22"

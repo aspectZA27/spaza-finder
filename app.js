@@ -19,6 +19,11 @@ const googleBtn = document.getElementById("google-btn");
 const navTrigger = document.getElementById("navTrigger");
 const appHeader = document.getElementById("app-header");
 const locateBtn = document.getElementById("locate-btn");
+const reportDialog = document.getElementById("report-dialog");
+const reportForm = document.getElementById("report-form");
+const reportShopName = document.getElementById("report-shop-name");
+const reportMessage = document.getElementById("report-message");
+const reportCancel = document.getElementById("report-cancel");
 
 // ---------- Map ----------
 // Initialize the map (Center of South Africa)
@@ -31,6 +36,9 @@ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
 
 // All shop markers live in one layer so we can clear and redraw them
 const markersLayer = L.layerGroup().addTo(map);
+
+// Every loaded shop, looked up by its id (used to find a name for the report box)
+const shopsById = {};
 
 // ---------- Who is logged in ----------
 let currentUser = null;
@@ -90,11 +98,11 @@ loginCancel.addEventListener("click", function () {
 });
 
 // ---------- Helpers ----------
-// Small safety helper: stops typed text from being treated as HTML
+// Safety helper: stops typed text from being treated as HTML (also safe inside attributes)
 function escapeHtml(text) {
     const div = document.createElement("div");
     div.textContent = text;
-    return div.innerHTML;
+    return div.innerHTML.replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 
 function formatTime(value) {
@@ -122,10 +130,14 @@ function buildPopupHtml(shop) {
         html += '<p class="shop-description"><strong>Sells:</strong> ' + escapeHtml(shop.description) + "</p>";
     }
 
-    // Only the person who added the shop sees the remove button
     if (currentUser && shop.added_by === currentUser.id) {
+        // The person who added the shop can remove it
         html +=
             '<button type="button" class="remove-btn" data-id="' + escapeHtml(shop.id) + '">Remove this shop</button>';
+    } else {
+        // Everyone else can report it
+        html +=
+            '<button type="button" class="report-btn" data-id="' + escapeHtml(shop.id) + '">Report this shop</button>';
     }
 
     html += "</div>";
@@ -147,34 +159,112 @@ async function loadShops() {
     }
 
     markersLayer.clearLayers();
-    data.forEach(addShopToMap);
+    Object.keys(shopsById).forEach(function (id) {
+        delete shopsById[id];
+    });
+
+    data.forEach(function (shop) {
+        shopsById[shop.id] = shop;
+        addShopToMap(shop);
+    });
 }
 
-// ---------- Remove a shop (soft delete) ----------
-// Popups are created fresh each time, so we attach the click handler when one opens
-map.on("popupopen", function (e) {
-    const btn = e.popup.getElement().querySelector(".remove-btn");
-    if (!btn) return;
+// ---------- Report a shop ----------
+let reportShopId = null;
 
-    btn.addEventListener("click", async function () {
-        if (!confirm("Remove this shop from the map?")) return;
+function openReportDialog(shopId) {
+    // Only signed-in users can report, which makes spam reports much harder
+    if (!currentUser) {
+        loginMessage.textContent = "Sign in to report a shop.";
+        loginDialog.showModal();
+        return;
+    }
 
-        const { data, error } = await supabase
-            .from("shops")
-            .update({ deleted_at: new Date().toISOString() })
-            .eq("id", btn.dataset.id)
-            .select();
+    if (!reportDialog || !reportForm) return;
 
-        // If the rules blocked it, there is no error but no rows come back
-        if (error || !data || data.length === 0) {
-            console.error("Could not remove shop:", error);
-            alert("Sorry, that shop could not be removed.");
+    reportShopId = shopId;
+    const shop = shopsById[shopId];
+    reportShopName.textContent = shop ? shop.name : "";
+    reportMessage.textContent = "";
+    map.closePopup();
+    reportDialog.showModal();
+}
+
+if (reportForm) {
+    reportForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const sendBtn = reportForm.querySelector('button[type="submit"]');
+        sendBtn.disabled = true;
+        reportMessage.textContent = "Sending...";
+
+        // reported_by is filled in by the database from the logged-in user
+        const { error } = await supabase.from("reports").insert({
+            shop_id: reportShopId,
+            reason: document.getElementById("report-reason").value,
+            details: document.getElementById("report-details").value.trim() || null,
+        });
+
+        sendBtn.disabled = false;
+
+        if (error) {
+            if (error.code === "23505") {
+                // The database allows one report per person per shop
+                reportMessage.textContent = "You have already reported this shop. Thank you.";
+            } else {
+                console.error("Could not send report:", error);
+                reportMessage.textContent = "Sorry, the report could not be sent. Please try again.";
+            }
             return;
         }
 
-        map.closePopup();
-        loadShops();
+        reportForm.reset();
+        reportDialog.close();
+        alert("Thank you. Your report has been sent and will be looked at.");
     });
+}
+
+if (reportCancel) {
+    reportCancel.addEventListener("click", function () {
+        reportForm.reset();
+        reportDialog.close();
+    });
+}
+
+// ---------- Popup buttons (remove / report) ----------
+// Popups are created fresh each time, so we attach the click handlers when one opens
+map.on("popupopen", function (e) {
+    const popupEl = e.popup.getElement();
+    const removeBtn = popupEl.querySelector(".remove-btn");
+    const reportBtn = popupEl.querySelector(".report-btn");
+
+    if (removeBtn) {
+        removeBtn.addEventListener("click", async function () {
+            if (!confirm("Remove this shop from the map?")) return;
+
+            const { data, error } = await supabase
+                .from("shops")
+                .update({ deleted_at: new Date().toISOString() })
+                .eq("id", removeBtn.dataset.id)
+                .select();
+
+            // If the rules blocked it, there is no error but no rows come back
+            if (error || !data || data.length === 0) {
+                console.error("Could not remove shop:", error);
+                alert("Sorry, that shop could not be removed.");
+                return;
+            }
+
+            map.closePopup();
+            loadShops();
+        });
+    }
+
+    if (reportBtn) {
+        reportBtn.addEventListener("click", function () {
+            openReportDialog(reportBtn.dataset.id);
+        });
+    }
 });
 
 // ---------- Add a shop ----------
@@ -291,6 +381,10 @@ map.on("locationerror", function (e) {
 
     if (e.code === 1) {
         alert("Location access was blocked. To use this, allow location for this site in your browser settings.");
+    } else if (e.code === 2) {
+        alert(
+            "Your device could not work out where you are. Check that location services are turned on, or try on your phone.",
+        );
     } else if (e.code === 3) {
         alert("Finding your location took too long. Please try again.");
     } else {
