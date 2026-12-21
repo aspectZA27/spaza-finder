@@ -251,11 +251,11 @@ map.on("popupopen", function (e) {
     const popupEl = e.popup.getElement();
     const removeBtn = popupEl.querySelector(".remove-btn");
     const reportBtn = popupEl.querySelector(".report-btn");
-    const copyBtn = populEl.querySelector(".copy-btn");
+    const copyBtn = popupEl.querySelector(".copy-btn");
 
     if (copyBtn) {
-        copyBtn.addEventListenr("click", async function () {
-            const original = copyBrn.textContent;
+        copyBtn.addEventListener("click", async function () {
+            const original = copyBtn.textContent;
 
             try {
                 await navigator.clipboard.writeText(copyBtn.dataset.coords);
