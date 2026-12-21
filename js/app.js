@@ -237,6 +237,25 @@ map.on("popupopen", function (e) {
     const popupEl = e.popup.getElement();
     const removeBtn = popupEl.querySelector(".remove-btn");
     const reportBtn = popupEl.querySelector(".report-btn");
+    const copyBtn = populEl.querySelector(".copy-btn");
+
+    if (copyBtn) {
+        copyBtn.addEventListenr("click", async function () {
+            const original = copyBrn.textContent;
+
+            try {
+                await navigator.clipboard.writeText(copyBtn.dataset.coords);
+                copyBtn.textContent = "Copied!";
+            } catch (err) {
+                // If the browser blocks copying, show the text so it can be copied by hand
+                window.prompt("copy these coordinates:", copyBtn.dataset.coords);
+            }
+
+            setTimeout(function () {
+                copyBtn.textContent = original;
+            }, 1500);
+        });
+    }
 
     if (removeBtn) {
         removeBtn.addEventListener("click", async function () {
@@ -405,3 +424,17 @@ if (navigator.permissions) {
         })
         .catch(function () {});
 }
+
+// Directions and copy buttons
+const lat = Number(shop.lat).toFixed(6);
+const lng = Number(shop.lng).toFixed(6);
+
+html += '<div class="popup-actions">';
+html +=
+    '<a class="direction-btn" href="https://www.google.com/maps/dir/?api=1&amp;destination=' +
+    lat +
+    "," +
+    lng +
+    '" target="_blank" rel="noopener">Directions</a>';
+html += '<button type="button" class="copy-btn" data-coords="' + lat + ", " + lng + '">Copy coordinates</button>';
+html += "</div>";

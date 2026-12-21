@@ -376,3 +376,37 @@ dialog fieldset legend {
         margin-bottom: 0;
     }
 }
+
+.popup-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    margin-top: 8px;
+}
+
+.shop-popup .directions-btn,
+.shop-popup .copy.btn {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 40px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.shop-popup .directions-btn {
+    border: none;
+    background: #007bff;
+    color: #fff;
+}
+
+.shop-popup .copy.btn {
+    border: 1px solid #007bff;
+    background: #fff;
+    color: #007bff;
+}
