@@ -31,6 +31,7 @@ const map = L.map("map").setView([-28.5, 24.7], 5);
 
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
+    detectRetina: true,
     attribution: "&copy; OpenStreetMap contributors",
 }).addTo(map);
 
