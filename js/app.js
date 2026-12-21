@@ -130,6 +130,20 @@ function buildPopupHtml(shop) {
         html += '<p class="shop-description"><strong>Sells:</strong> ' + escapeHtml(shop.description) + "</p>";
     }
 
+    // Directions and copy buttons
+    const lat = Number(shop.lat).toFixed(6);
+    const lng = Number(shop.lng).toFixed(6);
+
+    html += '<div class="popup-actions">';
+    html +=
+        '<a class="directions-btn" href="https://www.google.com/maps/dir/?api=1&amp;destination=' +
+        lat +
+        "," +
+        lng +
+        '" target="_blank" rel="noopener">Directions</a>';
+    html += '<button type="button" class="copy-btn" data-coords="' + lat + ", " + lng + '">Copy coordinates</button>';
+    html += "</div>";
+
     if (currentUser && shop.added_by === currentUser.id) {
         // The person who added the shop can remove it
         html +=
@@ -424,17 +438,3 @@ if (navigator.permissions) {
         })
         .catch(function () {});
 }
-
-// Directions and copy buttons
-const lat = Number(shop.lat).toFixed(6);
-const lng = Number(shop.lng).toFixed(6);
-
-html += '<div class="popup-actions">';
-html +=
-    '<a class="direction-btn" href="https://www.google.com/maps/dir/?api=1&amp;destination=' +
-    lat +
-    "," +
-    lng +
-    '" target="_blank" rel="noopener">Directions</a>';
-html += '<button type="button" class="copy-btn" data-coords="' + lat + ", " + lng + '">Copy coordinates</button>';
-html += "</div>";
