@@ -24,6 +24,7 @@ const reportForm = document.getElementById("report-form");
 const reportShopName = document.getElementById("report-shop-name");
 const reportMessage = document.getElementById("report-message");
 const reportCancel = document.getElementById("report-cancel");
+const statsEl = document.getElementById("site-stats");
 
 // ---------- Map ----------
 // Initialize the map (Center of South Africa)
@@ -40,6 +41,49 @@ const markersLayer = L.layerGroup().addTo(map);
 
 // Every loaded shop, looked up by its id (used to find a name for the report box)
 const shopsById = {};
+
+// Site stats
+let shopCount = null;
+let visitCount = null;
+
+function renderStats() {
+    if (!statsEl) return;
+
+    const parts = [];
+    if (shopCount !== null) {
+        parts.push(shopCount.toLocaleString("en-ZA") + (shopCount === 1 ? " shop" : " shops"));
+    }
+    if (visitCount !== null) {
+        parts.push(visitCount.toLocaleString("en-ZA") + (visitCount === 1 ? " visitor" : " visitors"));
+    }
+    statsEl.textContent = parts.join(" · ");
+}
+
+// Counts each browser once: a marker in localStorage stops repeat visits adding to the total
+async function recordVisit() {
+    let seen = false;
+    try {
+        seen = localStorage.getItem("spaza_counted") === "1";
+    } catch (err) {}
+
+    const { data, error } = await supabase.rpc("record_visit", { is_new_visitor: !seen });
+
+    if (error) {
+        console.log("Could not update visit count:", error);
+        return;
+    }
+
+    visitCount = Number(data);
+    renderStats();
+
+    if (!seen) {
+        try {
+            localStorage.setItem("spaza_counter", "1");
+        } catch (err) {}
+    }
+}
+
+recordVisit();
 
 // ---------- Who is logged in ----------
 let currentUser = null;
@@ -166,12 +210,15 @@ function addShopToMap(shop) {
 // ---------- Load shops ----------
 // Clears the map and redraws every shop that has not been removed
 async function loadShops() {
-    const { data, error } = await supabase.from("shops").select("*").is("deleted_at", null);
+    const { data, error, count } = await supabase.from("shops").select("*", { count: "exact" }).is("deleted_at", null);
 
     if (error) {
         console.error("Could not load shops:", error);
         return;
     }
+
+    shopCount = count ?? data.length;
+    renderStats();
 
     markersLayer.clearLayers();
     Object.keys(shopsById).forEach(function (id) {
