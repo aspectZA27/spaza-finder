@@ -240,6 +240,7 @@ dialog fieldset legend {
 
 .report-btn {
     min-height: 40px;
+    width: 130px;
     margin-top: 8px;
     border: none;
     background: #ff2f00b2;
