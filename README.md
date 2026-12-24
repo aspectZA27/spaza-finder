@@ -7,7 +7,7 @@
 **Live site: [spaza-finder.co.za](https://spaza-finder.co.za)**
 
 <!-- Add a screenshot or GIF of the app at docs/screenshot.png, then keep this line -->
-![Spaza Finder screenshot](docs/screenshot.png)
+![Spaza Finder screenshot](docs/screenshot.jpg)
 
 ## Why this exists
 
