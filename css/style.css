@@ -40,7 +40,8 @@ body,
     position: fixed;
     /* menu button: 20px up + 44px tall, plus a 12px gap */
     bottom: 76px;
-    left: 10px;
+    width: 50%;
+    left: 25%;
     right: 10px;
     z-index: 1100;
     box-sizing: border-box;
@@ -299,6 +300,10 @@ dialog fieldset legend {
 .remove-btn {
     min-height: 40px;
     margin-top: 8px;
+    border: none;
+    background: #ff2f00b2;
+    border-radius: 20px;
+    color: #fff;
 }
 
 popup-actions {
@@ -316,23 +321,29 @@ popup-actions {
     width: 100%;
     min-height: 40px;
     padding: 10px 12px;
-    border-radius: 8px;
+    border-radius: 20px;
     font-size: 14px;
     text-align: center;
     text-decoration: none;
     cursor: pointer;
+    margin-bottom: 10px;
 }
 
 .shop-popup .directions-btn {
     border: none;
-    background: #007bff;
+    background: #000000;
     color: #fff;
 }
 
-.shop-popup .copy.btn {
-    border: 1px solid #007bff;
-    background: #fff;
-    color: #007bff;
+.shop-popup .copy-btn {
+    width: 100%;
+    min-height: 40px;
+    min-width: 125px;
+    border: 1px solid #020202 !important;
+    background: #000000 !important;
+    color: #fcfdfd !important;
+    padding: 5px;
+    border-radius: 20px;
 }
 
 #site-stats {
