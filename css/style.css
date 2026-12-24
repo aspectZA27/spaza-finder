@@ -241,6 +241,10 @@ dialog fieldset legend {
 .report-btn {
     min-height: 40px;
     margin-top: 8px;
+    border: none;
+    background: #ff2f00b2;
+    border-radius: 20px;
+    color: #fff;
 }
 
 /* ---------- Opening hours (From / To side by side) ---------- */
