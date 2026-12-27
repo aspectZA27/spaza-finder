@@ -181,8 +181,53 @@ body,
     font-family: Arial, sans-serif;
     font-size: 14px;
     line-height: 1.4;
-    background-color: #1d1d1d7e;
+    background-color: #1d1d1d7e !important;
     backdrop-filter: blur(5px);
+}
+
+#shop-name {
+    margin-bottom: 15px;
+    border-radius: 15px;
+    border: 1px solid black;
+}
+
+#hoursName {
+    color: white;
+}
+
+label {
+    color: white;
+}
+
+#shop-hours-from {
+    border-radius: 15px;
+    border: 1px solid black;
+}
+
+#shop-hours-to {
+    border-radius: 15px;
+    border: 1px solid black;
+}
+
+#shop-description {
+    border-radius: 5px;
+    border: 1px solid black;
+}
+
+#cancel-btn,
+#submit-btn {
+    background-color: black;
+    color: white;
+}
+
+#consentOption {
+    color: white;
+}
+
+#addShop {
+    align-content: center;
+    justify-self: center;
+    color: white;
 }
 
 #signIn {
@@ -467,23 +512,10 @@ popup-actions {
         justify-content: flex-end;
     }
 
-    #auth-status {
-        display: block;
-        max-width: 160px;
-        padding: 6px 12px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        border-radius: 25px;
-        background-color: #007bff;
-        color: white;
-        font-size: 12px;
-    }
-
     #auth-btn {
         min-width: 70px;
         height: 35px;
-        font-size: 12px;
+        font-size: 15px;
     }
 
     .leaflet-bottom {

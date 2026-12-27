@@ -97,13 +97,10 @@
             <form id="shop-form">
                 <h2 id="addShop">Add a shop</h2>
 
-                <label>
-                    Name
-                    <input type="text" id="shop-name" required />
-                </label>
+                <input type="text" id="shop-name" placeholder="Name" required />
 
                 <fieldset>
-                    <legend>Opening hours</legend>
+                    <legend id="hoursName">Opening hours</legend>
                     <div class="hours-row">
                         <label>
                             From
@@ -122,7 +119,7 @@
                 </label>
 
                 <fieldset>
-                    <legend>Consent to publish address?</legend>
+                    <legend id="consentOption">Consent to publish address?</legend>
                     <div class="consent-options">
                         <label><input type="radio" name="consent" value="yes" required /> Yes</label>
                         <label><input type="radio" name="consent" value="no" /> No</label>
