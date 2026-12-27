@@ -61,21 +61,18 @@
         </button>
         <dialog id="login-dialog">
             <form id="login-form">
-                <h2>Sign in</h2>
+                <h2 id="signIn">SIGN IN</h2>
 
                 <button type="button" id="google-btn">Continue with Google</button>
-                <p>or use your email:</p>
+                <p id="altText">or use your email:</p>
 
-                <label>
-                    Email
-                    <input type="email" id="login-email" required />
-                </label>
+                <input type="email" id="login-email" placeholder="Email" required />
 
                 <p id="login-message"></p>
 
                 <div class="form-actions">
                     <button type="button" id="login-cancel">Cancel</button>
-                    <button type="submit">Send link</button>
+                    <button type="submit" id="send-link">Send link</button>
                 </div>
             </form>
         </dialog>
